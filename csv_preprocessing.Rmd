@@ -1,0 +1,315 @@
+---
+title: "csv_preprocessing"
+date: "2026-02-04"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Overview
+
+This doc includes processing of csv files required for analysis in R and Python.
+
+# Load packages
+
+```{r}
+library(tidyverse)
+```
+
+# VI and canopy architecture stats
+
+Here we prepare the VI and canopy architecture stats files from QGIS for each flight.
+
+### Flight 1
+
+```{r}
+#################
+#LOAD QGIS FILE
+##################
+raw_stats1 <- read.csv("/Volumes/leachlj-potato-qtl-project/JackB/Imaging_project/QGIS/flight_1/stats_1/ALL_stats_1.csv")
+
+###########
+#DATA PREP
+###########
+final_stats1 <- raw_stats1 %>% 
+  
+  #drop unwanted cols
+  select(-c(fid, id, left, top, right, bottom, row_index, col_index)) %>%
+  
+  #splits stat column names into separate rows for each stat i.e. mean, median, stdev, count, sum
+  pivot_longer(cols = starts_with(c("canopy_cover", #select stat cols
+                                    "NDVI", 
+                                    "RDVI",
+                                    "GNDVI",
+                                    "NDRE",
+                                    "PVR",
+                                    "EVI2",
+                                    "TVI",
+                                    "OSAVI",
+                                    "TCARI",
+                                    "TCARI_OSAVI")), 
+               names_to = c("Trait", "stat"), 
+               names_pattern = "(.*)_(mean|median|stdev|count|sum)$", #specifies stat
+               values_to = "value" ) %>% 
+  
+  
+  
+  na.omit() %>% #remove NAs as these were just blank cells in original merged csv
+  
+  #spreads the stats back out into separate cols
+  pivot_wider( names_from = stat, values_from = value ) %>%
+  
+  #remove _x indicating flight i.e. NDVI_1, etc
+  mutate(Flight = sub(".*_(\\d+)$", "\\1", Trait), #send trailing number to separate flight col
+         Trait = sub("_(\\d+)$", "", Trait)) %>% # remove _<number> from the end
+  
+  #rename canopy cover for ease of future plotting
+  mutate(Trait = recode(Trait, "canopy_cover" = "Canopy_Cover"))
+
+#######
+#SAVE
+#######
+write.csv(final_stats1, 
+          "/Volumes/leachlj-potato-qtl-project/JackB/Imaging_project/stats_disease_data/final_stats_1.csv",
+          row.names = FALSE)
+```
+
+Note can ignore warning as this is just where variety_ID is not numeric (listed as G, see Lateblight Disease score 2024.xlsx).
+
+### Flight 2
+
+```{r}
+#################
+#LOAD QGIS FILE
+##################
+raw_stats2 <- read.csv("/Volumes/leachlj-potato-qtl-project/JackB/Imaging_project/QGIS/flight_2/stats_2/ALL_stats_2.csv")
+
+###########
+#DATA PREP
+###########
+final_stats2 <- raw_stats2 %>% 
+  
+  #drop unwanted cols
+  select(-c(fid, id, left, top, right, bottom, row_index, col_index)) %>%
+  
+  #splits stat column names into separate rows for each stat i.e. mean, median, stdev, count, sum
+  pivot_longer(cols = starts_with(c("canopy_cover", #select stat cols
+                                    "NDVI", 
+                                    "RDVI",
+                                    "GNDVI",
+                                    "NDRE",
+                                    "PVR",
+                                    "EVI2",
+                                    "TVI",
+                                    "OSAVI",
+                                    "TCARI",
+                                    "TCARI_OSAVI")), 
+               names_to = c("Trait", "stat"), 
+               names_pattern = "(.*)_(mean|median|stdev|count|sum)$", #specifies stat
+               values_to = "value" ) %>% 
+  
+  na.omit() %>% #remove NAs as these were just blank cells in original merged csv
+  
+  #spreads the stats back out into separate cols
+  pivot_wider( names_from = stat, values_from = value ) %>%
+  
+  #remove _x indicating flight i.e. NDVI_2, etc
+  mutate(Flight = sub(".*_(\\d+)$", "\\1", Trait), #send trailing number to separate flight col
+         Trait = sub("_(\\d+)$", "", Trait)) %>% # remove _<number> from the end
+  
+  #rename canopy cover for ease of future plotting
+  mutate(Trait = recode(Trait, "canopy_cover" = "Canopy_Cover"))
+
+#######
+#SAVE
+#######
+write.csv(final_stats2, 
+          "/Volumes/leachlj-potato-qtl-project/JackB/Imaging_project/stats_disease_data/final_stats_2.csv",
+          row.names = FALSE)
+```
+
+Again can ignore warning as this is just where variety_ID is not numeric (listed as G, see Lateblight Disease score 2024.xlsx).
+
+# Prepare disease scores
+
+Here we prepare the disease score data for both flights.
+
+Note disease scores and categories are as follows.
+
+| Disease class | Disease score |
+|---------------|---------------|
+| 10            | 0             |
+| 9             | 5             |
+| 8             | 10            |
+| 7             | 20            |
+| 6             | 30            |
+| 5             | 40            |
+| 4             | 50            |
+| 3             | 60            |
+| 2             | 80            |
+| 1             | Dead          |
+
+```{r}
+#######################
+#LOAD DISEASE SCORES
+#####################
+raw_disease_scores <- read.csv("stats_disease_data/raw_disease_score_long.csv")
+
+#check that we have the required disease scores and how many in each category
+knitr::kable(raw_disease_scores %>%
+  count(Disease_score))
+```
+
+There are some categories that are not relevant and should be treated as NA. Also dead is listed as "dead" and "Dead" so these need merging. To do this we can create a lookup table matching disease class and disease score as above.
+
+```{r}
+#######################
+#CREATE LOOKUP
+#####################
+disease_lookup <- tibble(Disease_class = seq(10,1),
+                         Disease_score = c(0,5,10,20,30,40,50,60,80,"Dead"))
+
+#######################
+#CLEAN DISEASE DATA
+#####################
+final_disease_scores <- raw_disease_scores %>%
+  
+  #clean dead col
+  mutate(
+    Disease_score_clean = Disease_score %>%
+      trimws() %>% # remove leading/trailing spaces 
+      tolower() %>% # normalise case 
+      ifelse(. == "dead", "Dead", .) %>% # fix dead 
+      as.factor() #treat as factor
+  ) %>% 
+  
+  #add disease class col and set unexpected/junk categories to NA
+  left_join(disease_lookup, by = c("Disease_score_clean" = "Disease_score")) %>%
+  
+  #select required col
+  select(Disease_Plot_ID, Disease_class, Flight) %>%
+  
+  #set Disease_Plot_ID to character to match stats data
+  mutate(Disease_Plot_ID = as.character(Disease_Plot_ID)) %>%
+  
+  #convert flight to named categories rather than numbers for clarity
+  mutate(Flight = case_when(Flight == 1 ~ "Flight 1",
+                            Flight == 2 ~ "Flight 2",
+                            TRUE ~ NA)) #unexpected values set to NA
+
+########
+#SAVE
+#######
+write.csv(final_disease_scores, "stats_disease_data/final_disease_data.csv", row.names = FALSE)
+```
+
+# Prepare variety data
+
+Here we prepare the variety data for both flights
+
+```{r}
+varieties <- read.csv("stats_disease_data/varieties_list.csv") %>% #load data
+  mutate(Variety_ID = as.integer(factor(Variety))) %>% #add variety id col
+  mutate(Disease_Plot_ID = as.character(Disease_Plot_ID)) #set Disease_Plot_ID to character to match stats data
+```
+
+# Merge stats, disease scores, and variety data
+
+Here we merge stats, disease scores, and variety data for both flights to create a single dataset for analysis. However, for ease of subsequent analysis will save two different copies of the data:
+
+-   For R analysis will save it in long format as this fits with tidyverse analysis and plotting.
+
+-   For Python analysis will save in wide format as this works better with the expected one row per sample and each feature as a column.
+
+### Merge
+
+```{r}
+##############################################
+#CREATE DATASET OF ALL STATS (FLIGHTS 1 AND 2)
+##############################################
+
+#create combined dataset
+all_stats <- bind_rows(final_stats1 %>% mutate(Flight = "Flight 1"),
+                    final_stats2 %>% mutate(Flight = "Flight 2")) 
+
+#############################################
+#MERGE DISEASE, VARIETIES, AND STATS DATASETS
+#############################################
+df_merged <- all_stats %>%
+  left_join(final_disease_scores, by = c("Disease_Plot_ID", "Flight")) %>%  #merge disease scores
+  left_join(varieties, by = c("Disease_Plot_ID")) #merge varieties
+
+##############
+#REORDER COLS
+#############
+df_merged <- df_merged %>%
+  select(QGIS_ID, 
+         Variety, 
+         Variety_ID, 
+         Disease_Plot_ID, 
+         Disease_class,
+         Flight,
+         Trait,
+         count,
+         sum,
+         mean,
+         stdev,
+         median)
+```
+
+### Save R data
+
+Here we can just save as is as the data is already in long format.
+
+```{r}
+####################
+#SAVE MERGED R DATASET
+####################
+
+#all data
+write.csv(df_merged, "stats_disease_data/R_stats_disease_data_all.csv", row.names = FALSE)
+
+#flight 1
+write.csv(filter(df_merged, Flight == "Flight 1"), "stats_disease_data/R_stats_disease_data_1.csv", row.names = FALSE)
+
+#flight 2
+write.csv(filter(df_merged, Flight == "Flight 2"), "stats_disease_data/R_stats_disease_data_2.csv", row.names = FALSE)
+```
+
+### Save Python data
+
+Here we need to manipulate data to wide format before saving.
+
+```{r}
+#########################
+#CONVERT TO PYTHON FORMAT
+#########################
+
+python_df <- df_merged %>%
+  
+  #make wide
+  pivot_wider(names_from = Trait,
+              values_from = c(mean, median, stdev, count, sum),
+              names_glue = "{Trait}_{.value}") %>%
+  
+  #remove empty cols i.e. canopy cover median, VI count and VI sum
+  select(where(~ !all(is.na(.x)))) %>% 
+  
+  #rename disease class to match python scripts
+  rename(Disease_Score = Disease_class) 
+
+#############################
+#SAVE MERGED PYTHON DATASET
+############################
+
+#all data
+write.csv(python_df, "stats_disease_data/PYTHON_stats_disease_data_all.csv", row.names = FALSE)
+
+#flight 1
+write.csv(filter(python_df, Flight == "Flight 1"), "stats_disease_data/PYTHON_stats_disease_data_1.csv", row.names = FALSE)
+
+#flight 2
+write.csv(filter(python_df, Flight == "Flight 2"), "stats_disease_data/PYTHON_stats_disease_data_2.csv", row.names = FALSE)
+```
