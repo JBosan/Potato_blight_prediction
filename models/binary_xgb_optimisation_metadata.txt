@@ -1,0 +1,36 @@
+=== K BEST FEATURE SELECTION SUMMARY ===
+
+Number of Selected Features (K):
+  3
+Selected Features:
+  ['num__PVR_mean' 'num__TCARI_OSAVI_mean' 'num__Canopy_Cover_mean']
+=== XGBoost GRID SEARCH SUMMARY ===
+
+Best Parameters:
+  feature_selection__k: 3
+  xgb__alpha: 1
+  xgb__booster: gbtree
+  xgb__colsample_bytree: 1.0
+  xgb__eta: 0.3
+  xgb__gamma: 1
+  xgb__lambda: 1
+  xgb__max_depth: 3
+  xgb__min_child_weight: 1
+  xgb__n_estimators: 400
+  xgb__subsample: 0.75
+  xgb__tree_method: hist
+
+Best Index:
+  1130
+
+Best Score (CV mean score):
+  0.5756047383670376
+
+Scorer Used:
+  make_scorer(f1_score, response_method='predict', pos_label=None, average=macro)
+
+Number of CV Splits:
+  5
+
+Number of Parameter Combinations Tested:
+  5760

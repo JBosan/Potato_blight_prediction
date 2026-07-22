@@ -1,0 +1,33 @@
+=== K BEST FEATURE SELECTION SUMMARY ===
+
+Number of Selected Features (K):
+  7
+Selected Features:
+  ['num__NDVI_mean' 'num__RDVI_mean' 'num__GNDVI_mean' 'num__EVI2_mean'
+ 'num__TVI_mean' 'num__TCARI_OSAVI_mean' 'num__Canopy_Cover_mean']
+=== RF GRID SEARCH SUMMARY ===
+
+Best Parameters:
+  feature_selection__k: 7
+  rf__class_weight: None
+  rf__criterion: gini
+  rf__max_depth: None
+  rf__max_features: None
+  rf__min_samples_leaf: 1
+  rf__min_samples_split: 2
+  rf__n_estimators: 500
+
+Best Index:
+  288
+
+Best Score (CV mean score):
+  0.617402644488269
+
+Scorer Used:
+  make_scorer(f1_score, response_method='predict', pos_label=None, average=macro)
+
+Number of CV Splits:
+  5
+
+Number of Parameter Combinations Tested:
+  720

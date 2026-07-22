@@ -1,0 +1,32 @@
+=== K BEST FEATURE SELECTION SUMMARY ===
+
+Number of Selected Features (K):
+  9
+Selected Features:
+  ['num__NDVI_mean' 'num__RDVI_mean' 'num__GNDVI_mean' 'num__NDRE_mean'
+ 'num__PVR_mean' 'num__EVI2_mean' 'num__TVI_mean' 'num__TCARI_OSAVI_mean'
+ 'num__Canopy_Cover_mean']
+=== SVC GRID SEARCH SUMMARY ===
+
+Best Parameters:
+  feature_selection__k: 9
+  smote__k_neighbors: 5
+  svc__C: 0.5
+  svc__class_weight: None
+  svc__gamma: 0.005
+  svc__kernel: sigmoid
+
+Best Index:
+  17807
+
+Best Score (CV mean score):
+  0.3262284526429976
+
+Scorer Used:
+  make_scorer(f1_score, response_method='predict', pos_label=None, average=macro)
+
+Number of CV Splits:
+  5
+
+Number of Parameter Combinations Tested:
+  26400

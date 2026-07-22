@@ -1,0 +1,31 @@
+=== K BEST FEATURE SELECTION SUMMARY ===
+
+Number of Selected Features (K):
+  7
+Selected Features:
+  ['num__NDVI_mean' 'num__RDVI_mean' 'num__GNDVI_mean' 'num__NDRE_mean'
+ 'num__EVI2_mean' 'num__TVI_mean' 'num__Canopy_Cover_mean']
+=== KNN GRID SEARCH SUMMARY ===
+
+Best Parameters:
+  feature_selection__k: 7
+  knn__algorithm: brute
+  knn__metric: euclidean
+  knn__n_neighbors: 2
+  knn__weights: distance
+  smote__k_neighbors: 10
+
+Best Index:
+  2603
+
+Best Score (CV mean score):
+  0.2962047932805583
+
+Scorer Used:
+  make_scorer(f1_score, response_method='predict', pos_label=None, average=macro)
+
+Number of CV Splits:
+  5
+
+Number of Parameter Combinations Tested:
+  6480

@@ -1,0 +1,39 @@
+=== K BEST FEATURE SELECTION SUMMARY ===
+
+Number of Selected Features (K):
+  9
+Selected Features:
+  ['num__NDVI_mean' 'num__RDVI_mean' 'num__GNDVI_mean' 'num__NDRE_mean'
+ 'num__PVR_mean' 'num__EVI2_mean' 'num__TVI_mean' 'num__TCARI_OSAVI_mean'
+ 'num__Canopy_Cover_mean']
+=== XGBoost GRID SEARCH SUMMARY ===
+
+Best Parameters:
+  feature_selection__k: 9
+  smote__k_neighbors: 10
+  xgb__alpha: 1
+  xgb__booster: gbtree
+  xgb__colsample_bytree: 0.75
+  xgb__eta: 0.05
+  xgb__gamma: 0
+  xgb__lambda: 0
+  xgb__max_depth: 7
+  xgb__min_child_weight: 5
+  xgb__n_estimators: 400
+  xgb__subsample: 1.0
+  xgb__tree_method: hist
+
+Best Index:
+  17879
+
+Best Score (CV mean score):
+  0.3420535641715674
+
+Scorer Used:
+  make_scorer(f1_score, response_method='predict', pos_label=None, average=macro)
+
+Number of CV Splits:
+  5
+
+Number of Parameter Combinations Tested:
+  23040
