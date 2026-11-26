@@ -13,7 +13,7 @@ The aim of this analysis was to use UAV-derived multispectral vegetation indices
 #### ML
 ML was performed using the [scikit-learn](https://scikit-learn.org/stable/) Python package.
 
-[ML_scripts/](https://github.com/JBosan/Potato_blight_prediction/tree/main/ML_scripts) gives the python scripts used to create all optimised models. Note these were submitted to the [BlueBear HPC](https://www.birmingham.ac.uk/research/arc/bear/bluebear) at University of Birmingham to reduce computation time.
+[ML_scripts/](https://github.com/JBosan/Potato_blight_prediction/tree/main/ML_scripts) gives the python scripts used to create all optimised models. Note these were submitted to the [BlueBear HPC](https://docs.bear.bham.ac.uk/bluebear/) at University of Birmingham to reduce computation time.
 
 [ML_data/](https://github.com/JBosan/Potato_blight_prediction/tree/main/ML_data) provides the train and test splits used to optimise and evaluate ML models.
 
