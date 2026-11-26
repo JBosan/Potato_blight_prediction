@@ -25,7 +25,7 @@ Optimised models are provided in the [models/](https://github.com/JBosan/Potato_
 - A txt file with model metadata including optimal hyperparameters
 
 #### Stats and Disease Data
-The [stats_disease_data/](https://github.com/JBosan/Potato_blight_prediction/tree/main/stats_disease_data) folder provides full disease scoring and variety data. It also contains processed files produced with [csv_preprocessing.Rmd](https://github.com/JBosan/Potato_blight_prediction/blob/main/csv_preprocessing.Rmd) file that merge VIs and canopy cover metrics with disease data for subsequent analysis
+The [stats_disease_data/](https://github.com/JBosan/Potato_blight_prediction/tree/main/stats_disease_data) folder provides full disease scoring and variety data. It also contains processed files produced with the [csv_preprocessing.Rmd](https://github.com/JBosan/Potato_blight_prediction/blob/main/csv_preprocessing.Rmd) file which was used to merge VIs and canopy cover metrics with disease data for subsequent analysis
 
 #### Classification
 Four ML models were trained for disease classification: Support-vector classifier (SVC), Random-forest (RF), K-nearest neighbours (KNN), and [XGBoost](https://xgboost.readthedocs.io/en/stable/).
